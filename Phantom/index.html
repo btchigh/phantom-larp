@@ -6,21 +6,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Phantom" />
-  <meta name="theme-color" content="#131313" />
+  <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="manifest.json" />
   <title>Phantom</title>
   <style>
     :root {
-      --bg: #131313;
-      --card: #1f1f1f;
-      --card-hover: #292929;
+      --bg: #000000;
+      --surface: #161618;
+      --surface-2: #1f1f22;
+      --surface-active: #26262a;
       --text: #ffffff;
-      --muted: #999999;
-      --purple: #ab9ff2;
+      --text-soft: #e5e5ea;
+      --muted: #8e8e93;
+      --purple: #b9a9ff;
+      --purple-text: #a998f8;
       --green: #22c55e;
-      --green-bg: rgba(34, 197, 94, 0.14);
-      --red: #ff453a;
-      --red-bg: rgba(255, 69, 58, 0.14);
+      --red: #ef4444;
+      --red-pill: #f03e4d;
       --border: rgba(255, 255, 255, 0.06);
     }
 
@@ -35,7 +37,7 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       height: 100%;
       overflow: hidden;
     }
@@ -64,106 +66,117 @@
       transition: transform 0.2s ease, opacity 0.2s ease;
       opacity: 0;
       z-index: 5;
+      pointer-events: none;
     }
     .ptr-indicator.visible {
-      transform: translateX(-50%) translateY(8px);
+      transform: translateX(-50%) translateY(6px);
       opacity: 1;
     }
     .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(171, 159, 242, 0.25);
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(185, 169, 255, 0.25);
       border-top-color: var(--purple);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Top bar */
+    /* Top Pill Navigation */
     header {
-      padding: calc(env(safe-area-inset-top, 14px) + 10px) 16px 10px;
+      padding: calc(env(safe-area-inset-top, 14px) + 8px) 16px 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      z-index: 10;
+      gap: 8px;
       background: var(--bg);
+      z-index: 10;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    header::-webkit-scrollbar { display: none; }
 
-    .account-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .avatar {
-      width: 34px;
-      height: 34px;
+    .card-icon-btn {
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #ab9ff2, #6d5ce7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 14px;
-      color: #131313;
-    }
-
-    .account-name {
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.2px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 14px;
-      color: var(--muted);
-    }
-
-    .icon-btn {
-      background: none;
+      background: var(--surface);
       border: none;
-      color: var(--muted);
-      padding: 4px;
-      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
     }
-    .icon-btn:active { color: var(--text); }
 
-    /* Main scrollable area */
+    .top-pill {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .top-pill.active {
+      background: var(--purple);
+      color: #0b0b0d;
+    }
+
+    /* Main Scrollable Area */
     main {
       flex: 1;
       overflow-y: auto;
-      padding: 8px 16px 96px;
+      padding: 14px 16px 110px;
       -webkit-overflow-scrolling: touch;
       transition: transform 0.2s ease;
     }
+    main::-webkit-scrollbar { display: none; }
 
-    /* Balance block */
-    .balance-section {
-      text-align: center;
-      margin: 14px 0 22px;
+    /* Wallet Name & Left-Aligned Balance */
+    .wallet-selector {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 17px;
+      font-weight: 500;
+      color: #d1d1d6;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .wallet-selector svg {
+      width: 14px;
+      height: 14px;
+      stroke: #8e8e93;
+      margin-top: 2px;
     }
 
     .total-balance {
-      font-size: 44px;
+      font-size: 46px;
       font-weight: 700;
-      letter-spacing: -1.5px;
-      line-height: 1.1;
+      letter-spacing: -1.4px;
+      line-height: 1.08;
+      color: var(--text);
+      margin-bottom: 10px;
     }
 
     .pnl-row {
-      margin-top: 8px;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .pnl-usd {
       font-size: 16px;
       font-weight: 600;
     }
-
     .pnl-usd.pos { color: var(--green); }
     .pnl-usd.neg { color: var(--red); }
 
@@ -171,64 +184,132 @@
       padding: 3px 8px;
       border-radius: 8px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      color: #140507;
     }
-    .pnl-badge.pos { color: var(--green); background: var(--green-bg); }
-    .pnl-badge.neg { color: var(--red); background: var(--red-bg); }
+    .pnl-badge.pos { background: var(--green); color: #051409; }
+    .pnl-badge.neg { background: var(--red-pill); color: #1a0608; }
 
-    /* Action buttons */
-    .actions-grid {
+    /* Two Wide Pill Action Buttons */
+    .actions-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
-    .action-card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 14px 6px;
+    .action-pill {
+      height: 48px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: none;
+      color: var(--text-soft);
+      font-size: 16px;
+      font-weight: 600;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 8px;
       cursor: pointer;
     }
-    .action-card:active { background: var(--card-hover); }
-
-    .action-card svg {
-      width: 22px;
-      height: 22px;
-      stroke: var(--purple);
+    .action-pill:active { background: var(--surface-active); }
+    .action-pill svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
     }
 
-    .action-card span {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    /* Token list */
-    .section-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      margin: 4px 2px 10px;
+    /* Cash ("Деньги") Card */
+    .cash-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 14px 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+    .cash-card:active { background: var(--surface-active); }
+
+    .cash-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
 
+    .cash-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cash-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .cash-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cash-sub {
+      font-size: 14px;
+      color: var(--purple-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .cash-val {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-soft);
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    /* Section Headings ("Токены >", "Перпсы (фьючерсы) >") */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 12px 2px;
+      letter-spacing: -0.3px;
+    }
+    .section-header svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Token List */
     .token-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      margin-bottom: 26px;
     }
 
     .token-row {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 13px 14px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -241,19 +322,24 @@
       min-width: 0;
     }
 
-    .token-icon {
+    .token-icon-wrap {
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      object-fit: cover;
-      background: #2b2b2b;
+      background: #000000;
+      overflow: hidden;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       color: #fff;
+    }
+    .token-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .token-info {
@@ -272,7 +358,7 @@
     }
 
     .token-amount {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--muted);
     }
 
@@ -286,50 +372,174 @@
 
     .token-usd {
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 500;
+      color: var(--text-soft);
     }
 
     .token-change {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
     }
     .token-change.pos { color: var(--green); }
     .token-change.neg { color: var(--red); }
 
-    /* Bottom nav */
-    nav {
+    /* Perps Horizontal Scroll */
+    .perps-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 6px;
+    }
+    .perps-scroll::-webkit-scrollbar { display: none; }
+
+    .perp-card {
+      min-width: 286px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .perp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .perp-asset {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .perp-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .perp-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .perp-sym { font-size: 15px; font-weight: 700; }
+    .perp-vol { font-size: 12px; color: var(--muted); }
+
+    .trend-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .trend-pill.bear {
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+    }
+    .trend-pill.bull {
+      background: rgba(34, 197, 94, 0.14);
+      color: #22c55e;
+    }
+
+    .perp-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .perp-long-lbl { color: #d1d1d6; white-space: nowrap; }
+    .perp-short-lbl { color: #ef4444; white-space: nowrap; }
+    .perp-short-lbl.bull { color: #22c55e; }
+
+    .perp-track {
+      flex: 1;
+      height: 5px;
+      background: #2b2b2e;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .perp-fill-red {
+      width: 59%;
+      background: #f03e4d;
+      border-radius: 999px;
+    }
+    .perp-fill-green {
+      width: 62%;
+      background: #22c55e;
+      border-radius: 999px;
+    }
+
+    /* Bottom Floating Search Bar + Purple Plus Button */
+    .bottom-dock {
       position: fixed;
       bottom: 0;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
       max-width: 430px;
-      background: rgba(19, 19, 19, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(env(safe-area-inset-bottom, 14px) + 10px);
+      background: linear-gradient(to top, #000000 68%, rgba(0, 0, 0, 0));
       display: flex;
-      justify-content: space-around;
-      padding: 10px 8px calc(env(safe-area-inset-bottom, 12px) + 8px);
-      z-index: 20;
+      align-items: center;
+      gap: 12px;
+      z-index: 25;
     }
 
-    .nav-item {
-      color: #6f6f6f;
-      padding: 6px 14px;
+    .search-pill {
+      flex: 1;
+      height: 48px;
+      border-radius: 999px;
+      background: rgba(24, 24, 27, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      color: #7c7c84;
+      font-size: 16px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .fab-plus {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--purple);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b0b0d;
       cursor: pointer;
+      flex-shrink: 0;
     }
-    .nav-item.active { color: var(--purple); }
+    .fab-plus:active { transform: scale(0.95); }
 
-    /* Settings modal */
+    /* Settings Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
 
@@ -338,7 +548,7 @@
       max-width: 430px;
       max-height: 88vh;
       overflow-y: auto;
-      background: #1b1b1b;
+      background: #161618;
       border-radius: 24px 24px 0 0;
       padding: 18px 18px calc(env(safe-area-inset-bottom, 16px) + 20px);
       border-top: 1px solid var(--border);
@@ -350,15 +560,20 @@
       align-items: center;
       margin-bottom: 16px;
     }
-
     .modal-header h2 {
       margin: 0;
       font-size: 18px;
     }
-
-    .field {
-      margin-bottom: 12px;
+    .close-x {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0 4px;
     }
+
+    .field { margin-bottom: 12px; }
     .field label {
       display: block;
       font-size: 12px;
@@ -367,7 +582,7 @@
     }
     .field input {
       width: 100%;
-      background: #272727;
+      background: #232327;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px 12px;
@@ -394,9 +609,9 @@
       cursor: pointer;
       margin-top: 6px;
     }
-    .btn-primary { background: var(--purple); color: #131313; }
-    .btn-secondary { background: #2c2c2c; color: #fff; }
-    .btn-danger { background: rgba(255, 69, 58, 0.16); color: var(--red); padding: 6px 10px; width: auto; font-size: 12px; margin: 0; }
+    .btn-primary { background: var(--purple); color: #0b0b0d; }
+    .btn-secondary { background: #29292e; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: var(--red); padding: 6px 10px; width: auto; font-size: 12px; margin: 0; }
 
     .divider {
       height: 1px;
@@ -408,7 +623,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #252525;
+      background: #232327;
       padding: 8px 12px;
       border-radius: 10px;
       margin-top: 8px;
@@ -417,7 +632,7 @@
 
     .status-msg {
       font-size: 12px;
-      color: var(--purple);
+      color: var(--purple-text);
       margin-top: 6px;
       min-height: 16px;
     }
@@ -427,79 +642,128 @@
   <div class="app">
     <div class="ptr-indicator" id="ptrIndicator">
       <div class="spinner"></div>
-      <span>Updating...</span>
+      <span>Обновление...</span>
     </div>
 
     <header>
-      <div class="account-pill" id="openSettingsBtn">
-        <div class="avatar" id="avatarEl">W1</div>
-        <div class="account-name" id="walletNameEl">Main Wallet</div>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" id="refreshBtn" aria-label="Refresh">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>
-          </svg>
-        </button>
-        <button class="icon-btn" id="gearBtn" aria-label="Settings">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-        </button>
-      </div>
+      <button class="card-icon-btn" id="cardMenuBtn" aria-label="Меню">
+        <svg width="20" height="16" viewBox="0 0 24 18" fill="none">
+          <rect x="1" y="1" width="22" height="16" rx="3" fill="#d8cbb8"/>
+          <rect x="1" y="5" width="22" height="3" fill="#2c2a29"/>
+          <rect x="4" y="11" width="5" height="2.5" rx="1" fill="#8b7d6b"/>
+        </svg>
+      </button>
+      <button class="top-pill active">Главная</button>
+      <button class="top-pill">Торговля</button>
+      <button class="top-pill">Прогноз</button>
     </header>
 
     <main id="scrollArea">
-      <section class="balance-section">
-        <div class="total-balance" id="totalBalance">$0.00</div>
-        <div class="pnl-row">
-          <span class="pnl-usd pos" id="pnlUsd">+$0.00</span>
-          <span class="pnl-badge pos" id="pnlPct">+0.00%</span>
-        </div>
-      </section>
+      <div class="wallet-selector" id="walletSelector">
+        <span id="walletNameEl">Jaojan</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </div>
 
-      <section class="actions-grid">
-        <div class="action-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
-          <span>Receive</span>
-        </div>
-        <div class="action-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
-          <span>Send</span>
-        </div>
-        <div class="action-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
-          <span>Swap</span>
-        </div>
-        <div class="action-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          <span>Buy</span>
-        </div>
-      </section>
+      <div class="total-balance" id="totalBalance">$0.00</div>
 
-      <div class="section-title">
-        <span>Tokens</span>
+      <div class="pnl-row">
+        <span class="pnl-usd neg" id="pnlUsd">-$0.00</span>
+        <span class="pnl-badge neg" id="pnlPct">-0.00%</span>
+      </div>
+
+      <div class="actions-row">
+        <button class="action-pill" id="sendBtn">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          <span>Отправить</span>
+        </button>
+        <button class="action-pill" id="depositBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Внести</span>
+        </button>
+      </div>
+
+      <div class="cash-card" id="cashCard">
+        <div class="cash-left">
+          <div class="cash-icon">
+            <svg width="20" height="16" viewBox="0 0 24 18" fill="none">
+              <rect x="2" y="2" width="20" height="14" rx="3" fill="#ffffff"/>
+              <circle cx="12" cy="9" r="2.6" fill="#161618"/>
+            </svg>
+          </div>
+          <div class="cash-text">
+            <div class="cash-title">Деньги</div>
+            <div class="cash-sub">Получайте до 6% годовы...</div>
+          </div>
+        </div>
+        <div class="cash-val" id="cashValEl">$0.00</div>
+      </div>
+
+      <div class="section-header">
+        <span>Токены</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
       </div>
       <div class="token-list" id="tokenList"></div>
+
+      <div class="section-header">
+        <span>Перпсы (фьючерсы)</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="perps-scroll">
+        <div class="perp-card">
+          <div class="perp-top">
+            <div class="perp-asset">
+              <div class="perp-logo" style="background:#ffffff;color:#f38020;">
+                <svg width="22" height="14" viewBox="0 0 24 14" fill="#f38020"><path d="M18.5 12H6a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 16.2 3.1a3.8 3.8 0 0 1 2.3 8.9z"/></svg>
+              </div>
+              <div class="perp-meta">
+                <div class="perp-sym">NET</div>
+                <div class="perp-vol">$1.1M в...</div>
+              </div>
+            </div>
+            <div class="trend-pill bear">Медвежий тренд ↘</div>
+          </div>
+          <div class="perp-bar-row">
+            <span class="perp-long-lbl">41% в ло...</span>
+            <div class="perp-track"><div class="perp-fill-red"></div></div>
+            <span class="perp-short-lbl">Шорт: 5...</span>
+          </div>
+        </div>
+
+        <div class="perp-card">
+          <div class="perp-top">
+            <div class="perp-asset">
+              <div class="perp-logo" style="background:#1c1635;color:#ab9ff2;border:1px solid #3c2e70;">S</div>
+              <div class="perp-meta">
+                <div class="perp-sym">SOL-PERP</div>
+                <div class="perp-vol">$48.2M в...</div>
+              </div>
+            </div>
+            <div class="trend-pill bull">Бычий тренд ↗</div>
+          </div>
+          <div class="perp-bar-row">
+            <span class="perp-long-lbl">62% в ло...</span>
+            <div class="perp-track" style="justify-content:flex-start;"><div class="perp-fill-green"></div></div>
+            <span class="perp-short-lbl bull">Лонг: 6...</span>
+          </div>
+        </div>
+      </div>
     </main>
 
-    <nav>
-      <div class="nav-item active">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10v10a1 1 0 0 0 1 1h6v-6h4v6h6a1 1 0 0 0 1-1V10l-9-7z"/></svg>
+    <div class="bottom-dock">
+      <div class="search-pill">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/>
+        </svg>
+        <span>Искать в Phantom</span>
       </div>
-      <div class="nav-item">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      </div>
-      <div class="nav-item">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
-      </div>
-      <div class="nav-item">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      </div>
-      <div class="nav-item">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      </div>
-    </nav>
+      <button class="fab-plus" id="fabPlusBtn" aria-label="Настройки">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- Settings Modal -->
@@ -507,17 +771,17 @@
     <div class="modal">
       <div class="modal-header">
         <h2>Настройки визуала</h2>
-        <button class="icon-btn" id="closeModalBtn" style="font-size:22px;color:#fff;">&times;</button>
+        <button class="close-x" id="closeModalBtn">&times;</button>
       </div>
 
       <div class="grid-2">
         <div class="field">
           <label>Имя кошелька</label>
-          <input type="text" id="inWalletName" placeholder="Main Wallet" />
+          <input type="text" id="inWalletName" placeholder="Jaojan" />
         </div>
         <div class="field">
-          <label>Аватар (1–2 символа)</label>
-          <input type="text" id="inAvatar" maxlength="2" placeholder="W1" />
+          <label>Баланс «Деньги» ($)</label>
+          <input type="number" step="any" id="inCash" placeholder="0" />
         </div>
       </div>
 
@@ -550,18 +814,18 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'phantom_sim_v1';
+    const STORAGE_KEY = 'phantom_ru_sim_v2';
 
     const DEFAULT_STATE = {
-      walletName: 'Main Wallet',
-      avatar: 'W1',
+      walletName: 'Jaojan',
+      cashUsd: 0,
       boostSOL: 0,
-      balances: { solana: 142.5, bitcoin: 0.35, ethereum: 4.2, sui: 1200, 'usd-coin': 2500 },
+      balances: { solana: 142.5, bitcoin: 0, ethereum: 0, sui: 0, 'usd-coin': 0 },
       customTokens: []
     };
 
     const BASE_TOKENS = [
-      { id: 'solana', name: 'Solana', symbol: 'SOL', icon: 'https://assets.coingecko.com/coins/images/4128/small/solana.png', fallbackPrice: 185, fallbackChange: 4.2 },
+      { id: 'solana', name: 'Solana', symbol: 'SOL', icon: 'https://assets.coingecko.com/coins/images/4128/small/solana.png', fallbackPrice: 185, fallbackChange: -2.01 },
       { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC', icon: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png', fallbackPrice: 92000, fallbackChange: 1.8 },
       { id: 'ethereum', name: 'Ethereum', symbol: 'ETH', icon: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png', fallbackPrice: 3200, fallbackChange: 2.1 },
       { id: 'sui', name: 'Sui', symbol: 'SUI', icon: 'https://assets.coingecko.com/coins/images/26375/small/sui_asset.jpeg', fallbackPrice: 3.4, fallbackChange: 5.4 },
@@ -584,12 +848,27 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    const fmtUSD = (val) => new Intl.NumberFormat('en-US', {
-      style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2
-    }).format(val);
+    const fmtUSD = (val) => {
+      const abs = Math.abs(val);
+      const decimals = (abs > 0 && abs < 1) ? 4 : 2;
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(val);
+    };
+
+    const fmtSmallPnl = (val) => {
+      const abs = Math.abs(val);
+      const sign = val >= 0 ? '+' : '-';
+      if (abs > 0 && abs < 0.01) return `${sign}<$0.01`;
+      return `${sign}${fmtUSD(abs)}`;
+    };
 
     const fmtQty = (val) => {
       if (val >= 1000) return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(val);
+      if (val < 0.01 && val > 0) return Number(val.toFixed(5)).toString();
       return Number(val.toFixed(4)).toString();
     };
 
@@ -597,14 +876,9 @@
       try {
         const ids = BASE_TOKENS.map(t => t.id).join(',');
         const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
-        if (res.ok) {
-          marketPrices = await res.json();
-        }
-      } catch (e) {
-        console.warn('CoinGecko fallback used');
-      }
+        if (res.ok) marketPrices = await res.json();
+      } catch {}
 
-      // Refresh custom tokens via DexScreener
       for (const token of state.customTokens) {
         try {
           const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${token.address}`);
@@ -624,11 +898,12 @@
 
     function render() {
       document.getElementById('walletNameEl').textContent = state.walletName;
-      document.getElementById('avatarEl').textContent = state.avatar || 'W1';
+      const cash = Number(state.cashUsd || 0);
+      document.getElementById('cashValEl').textContent = fmtUSD(cash);
 
       const rows = [];
-      let totalUsd = 0;
-      let totalPrevUsd = 0;
+      let totalUsd = cash;
+      let totalPrevUsd = cash;
 
       BASE_TOKENS.forEach(t => {
         const amount = Number(state.balances[t.id] || 0);
@@ -658,6 +933,7 @@
       const isPos = totalPnlUsd >= 0;
 
       document.getElementById('totalBalance').textContent = fmtUSD(totalUsd);
+
       const pnlUsdEl = document.getElementById('pnlUsd');
       const pnlPctEl = document.getElementById('pnlPct');
 
@@ -671,12 +947,12 @@
       listEl.innerHTML = rows.map(r => {
         const pos = r.pnlUsd >= 0;
         const iconHtml = r.icon
-          ? `<img class="token-icon" src="${r.icon}" alt="${r.symbol}" onerror="this.style.display='none'" />`
-          : `<div class="token-icon">${r.symbol.slice(0, 3)}</div>`;
+          ? `<img src="${r.icon}" alt="${r.symbol}" onerror="this.style.display='none'" />`
+          : `${r.symbol.slice(0, 3)}`;
         return `
           <div class="token-row">
             <div class="token-left">
-              ${iconHtml}
+              <div class="token-icon-wrap">${iconHtml}</div>
               <div class="token-info">
                 <div class="token-name">${r.name}</div>
                 <div class="token-amount">${fmtQty(r.amount)} ${r.symbol}</div>
@@ -684,7 +960,7 @@
             </div>
             <div class="token-right">
               <div class="token-usd">${fmtUSD(r.usdVal)}</div>
-              <div class="token-change ${pos ? 'pos' : 'neg'}">${pos ? '+' : '-'}${fmtUSD(Math.abs(r.pnlUsd))}</div>
+              <div class="token-change ${pos ? 'pos' : 'neg'}">${fmtSmallPnl(r.pnlUsd)}</div>
             </div>
           </div>
         `;
@@ -695,7 +971,7 @@
     const modal = document.getElementById('settingsModal');
     function openSettings() {
       document.getElementById('inWalletName').value = state.walletName;
-      document.getElementById('inAvatar').value = state.avatar;
+      document.getElementById('inCash').value = state.cashUsd || 0;
       document.getElementById('inSOL').value = state.balances.solana || 0;
       document.getElementById('inBTC').value = state.balances.bitcoin || 0;
       document.getElementById('inETH').value = state.balances.ethereum || 0;
@@ -724,14 +1000,15 @@
       render();
     };
 
-    document.getElementById('openSettingsBtn').onclick = openSettings;
-    document.getElementById('gearBtn').onclick = openSettings;
+    document.getElementById('walletSelector').onclick = openSettings;
+    document.getElementById('fabPlusBtn').onclick = openSettings;
+    document.getElementById('cashCard').onclick = openSettings;
     document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
     modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
 
     document.getElementById('saveSettingsBtn').onclick = () => {
-      state.walletName = document.getElementById('inWalletName').value.trim() || 'Main Wallet';
-      state.avatar = document.getElementById('inAvatar').value.trim() || 'W1';
+      state.walletName = document.getElementById('inWalletName').value.trim() || 'Jaojan';
+      state.cashUsd = parseFloat(document.getElementById('inCash').value) || 0;
       state.balances.solana = parseFloat(document.getElementById('inSOL').value) || 0;
       state.balances.bitcoin = parseFloat(document.getElementById('inBTC').value) || 0;
       state.balances.ethereum = parseFloat(document.getElementById('inETH').value) || 0;
@@ -780,7 +1057,7 @@
       }
     };
 
-    // Refresh + Pull-to-refresh gesture
+    // Pull-to-refresh gesture
     async function triggerRefresh() {
       const ptr = document.getElementById('ptrIndicator');
       ptr.classList.add('visible');
@@ -791,8 +1068,6 @@
       await fetchPrices();
       setTimeout(() => ptr.classList.remove('visible'), 500);
     }
-
-    document.getElementById('refreshBtn').onclick = triggerRefresh;
 
     const scrollArea = document.getElementById('scrollArea');
     let startY = 0;
@@ -821,7 +1096,6 @@
       if (diff > 70) triggerRefresh();
     });
 
-    // Init
     render();
     fetchPrices();
   </script>
