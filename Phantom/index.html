@@ -1,707 +1,830 @@
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Phantom" />
+  <meta name="theme-color" content="#131313" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Phantom</title>
+  <style>
+    :root {
+      --bg: #131313;
+      --card: #1f1f1f;
+      --card-hover: #292929;
+      --text: #ffffff;
+      --muted: #999999;
+      --purple: #ab9ff2;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #ff453a;
+      --red-bg: rgba(255, 69, 58, 0.14);
+      --border: rgba(255, 255, 255, 0.06);
+    }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  height: 100%;
-  overflow: hidden;
-}
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-.app {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  max-width: 430px;
-  margin: 0 auto;
-  position: relative;
-  background: var(--bg);
-}
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      height: 100%;
+      overflow: hidden;
+    }
 
-/* Pull to refresh */
-.ptr-indicator {
-  position: absolute;
-  top: calc(env(safe-area-inset-top, 12px) + 2px);
-  left: 50%;
-  transform: translateX(-50%) translateY(-40px);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--muted);
-  transition: transform 0.2s ease, opacity 0.2s ease;
-  opacity: 0;
-  z-index: 30;
-}
-.ptr-indicator.visible {
-  transform: translateX(-50%) translateY(6px);
-  opacity: 1;
-}
-.spinner {
-  width: 15px;
-  height: 15px;
-  border: 2px solid rgba(184, 169, 248, 0.25);
-  border-top-color: var(--purple);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg);
+    }
 
-/* Top pill tabs */
-header {
-  padding: calc(env(safe-area-inset-top, 12px) + 8px) 16px 10px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--bg);
-  z-index: 15;
-}
+    /* Pull to refresh indicator */
+    .ptr-indicator {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 12px) + 6px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-40px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      opacity: 0;
+      z-index: 5;
+    }
+    .ptr-indicator.visible {
+      transform: translateX(-50%) translateY(8px);
+      opacity: 1;
+    }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(171, 159, 242, 0.25);
+      border-top-color: var(--purple);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-.card-menu-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.card-menu-btn:active { background: var(--surface-2); }
+    /* Top bar */
+    header {
+      padding: calc(env(safe-area-inset-top, 14px) + 10px) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      background: var(--bg);
+    }
 
-.top-tabs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.top-tabs::-webkit-scrollbar { display: none; }
+    .account-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
 
-.tab-pill {
-  padding: 10px 17px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  white-space: nowrap;
-  background: var(--surface);
-  color: var(--muted);
-}
-.tab-pill.active {
-  background: var(--purple);
-  color: #0b0b0c;
-}
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ab9ff2, #6d5ce7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #131313;
+    }
 
-/* Main scroll container */
-main {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px 16px 106px;
-  -webkit-overflow-scrolling: touch;
-  transition: transform 0.2s ease;
-}
-main::-webkit-scrollbar { display: none; }
+    .account-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
 
-/* Balance block (left-aligned) */
-.balance-block {
-  margin-bottom: 18px;
-}
+    .header-actions {
+      display: flex;
+      gap: 14px;
+      color: var(--muted);
+    }
 
-.wallet-switcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--text-soft);
-  cursor: pointer;
-  margin-bottom: 4px;
-}
-.wallet-switcher svg {
-  width: 14px;
-  height: 14px;
-  color: var(--muted);
-  margin-top: 2px;
-}
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { color: var(--text); }
 
-.total-balance {
-  font-size: 46px;
-  font-weight: 700;
-  letter-spacing: -1.6px;
-  line-height: 1.08;
-  color: #ffffff;
-}
+    /* Main scrollable area */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 16px 96px;
+      -webkit-overflow-scrolling: touch;
+      transition: transform 0.2s ease;
+    }
 
-.pnl-row {
-  margin-top: 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+    /* Balance block */
+    .balance-section {
+      text-align: center;
+      margin: 14px 0 22px;
+    }
 
-.pnl-usd {
-  font-size: 17px;
-  font-weight: 600;
-}
-.pnl-usd.pos { color: var(--green); }
-.pnl-usd.neg { color: var(--red); }
+    .total-balance {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+    }
 
-.pnl-badge {
-  padding: 2px 7px;
-  border-radius: 7px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #0b0b0c;
-}
-.pnl-badge.pos { background: var(--green); }
-.pnl-badge.neg { background: var(--red); }
+    .pnl-row {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
 
-/* Two wide pill action buttons */
-.actions-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 16px;
-}
+    .pnl-usd.pos { color: var(--green); }
+    .pnl-usd.neg { color: var(--red); }
 
-.pill-action {
-  height: 48px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: none;
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-}
-.pill-action:active { background: var(--surface-2); }
-.pill-action svg {
-  width: 17px;
-  height: 17px;
-  color: #d4d4d8;
-}
+    .pnl-badge {
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .pnl-badge.pos { color: var(--green); background: var(--green-bg); }
+    .pnl-badge.neg { color: var(--red); background: var(--red-bg); }
 
-/* Cash ("Деньги") card */
-.cash-card {
-  background: var(--surface);
-  border-radius: 20px;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 24px;
-  cursor: pointer;
-}
-.cash-card:active { background: var(--surface-2); }
+    /* Action buttons */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
 
-.cash-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-min-width: 0;
-}
+    .action-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .action-card:active { background: var(--card-hover); }
 
-.cash-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #1f1f23;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
+    .action-card svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--purple);
+    }
 
-.cash-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
+    .action-card span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
 
-.cash-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #fff;
-}
+    /* Token list */
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 4px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-.cash-sub {
-  font-size: 14px;
-  color: var(--purple-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+    .token-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-.cash-value {
-  font-size: 16px;
-  font-weight: 600;
-  color: #fff;
-  flex-shrink: 0;
-}
+    .token-row {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-/* Section headings */
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-  margin: 0 0 12px 2px;
-}
-.section-header svg {
-  width: 18px;
-  height: 18px;
-  color: var(--muted);
-  margin-top: 2px;
-}
+    .token-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
 
-/* Token cards */
-.token-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 26px;
-}
+    .token-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #2b2b2b;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+    }
 
-.token-row {
-  background: var(--surface);
-  border-radius: 20px;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
+    .token-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
 
-.token-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
+    .token-name {
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-.token-icon-wrap {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #0a0a0c;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-}
+    .token-amount {
+      font-size: 13px;
+      color: var(--muted);
+    }
 
-.token-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  object-fit: cover;
-}
+    .token-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
 
-.token-fallback {
-  font-size: 13px;
-  font-weight: 700;
-  color: #fff;
-}
+    .token-usd {
+      font-size: 16px;
+      font-weight: 600;
+    }
 
-.token-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
+    .token-change {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .token-change.pos { color: var(--green); }
+    .token-change.neg { color: var(--red); }
 
-.token-name {
-  font-size: 16px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+    /* Bottom nav */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: rgba(19, 19, 19, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px calc(env(safe-area-inset-bottom, 12px) + 8px);
+      z-index: 20;
+    }
 
-.token-amount {
-  font-size: 14px;
-  color: var(--muted);
-}
+    .nav-item {
+      color: #6f6f6f;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--purple); }
 
-.token-right {
-  text-align: right;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex-shrink: 0;
-}
+    /* Settings modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
 
-.token-usd {
-  font-size: 16px;
-  font-weight: 600;
-}
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #1b1b1b;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      border-top: 1px solid var(--border);
+    }
 
-.token-change {
-  font-size: 14px;
-  font-weight: 500;
-}
-.token-change.pos { color: var(--green); }
-.token-change.neg { color: var(--red); }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
 
-/* Perps carousel */
-.perps-scroll {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-.perps-scroll::-webkit-scrollbar { display: none; }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
 
-.perp-card {
-  width: 286px;
-  flex-shrink: 0;
-  background: var(--surface);
-  border-radius: 20px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      background: #272727;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      user-select: text;
+    }
+    .field input:focus { border-color: var(--purple); }
 
-.perp-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
 
-.perp-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-primary { background: var(--purple); color: #131313; }
+    .btn-secondary { background: #2c2c2c; color: #fff; }
+    .btn-danger { background: rgba(255, 69, 58, 0.16); color: var(--red); padding: 6px 10px; width: auto; font-size: 12px; margin: 0; }
 
-.perp-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 13px;
-  flex-shrink: 0;
-}
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
 
-.perp-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
+    .custom-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #252525;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
 
-.perp-ticker {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.perp-vol {
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.trend-badge {
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.trend-badge.bear {
-  background: var(--red-pill-bg);
-  color: var(--red-soft);
-}
-.trend-badge.bull {
-  background: var(--green-pill-bg);
-  color: var(--green);
-}
-
-.perp-bottom {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.perp-long { color: var(--muted); white-space: nowrap; }
-.perp-short { color: var(--red-soft); white-space: nowrap; }
-.perp-short.bull { color: var(--green); }
-
-.ratio-bar {
-  flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: #27272a;
-  overflow: hidden;
-  display: flex;
-}
-.ratio-fill-left { background: #3f3f46; height: 100%; }
-.ratio-fill-right { background: var(--red); height: 100%; }
-.ratio-fill-right.bull { background: var(--green); }
-/* Bottom floating search bar + purple FAB */
-.bottom-dock {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  padding: 12px 16px calc(env(safe-area-inset-bottom, 12px) + 12px);
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.98) 65%, rgba(0, 0, 0, 0));
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  z-index: 20;
-}
-
-.search-pill {
-  flex: 1;
-  height: 50px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #7c7c82;
-  font-size: 16px;
-}
-
-.fab-plus {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: var(--purple);
-  border: none;
-  color: #0b0b0c;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.fab-plus:active { transform: scale(0.95); }
-
-/* Settings modal */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.78);
-  display: none;
-  align-items: flex-end;
-  justify-content: center;
-  z-index: 50;
-}
-.modal-backdrop.open { display: flex; }
-
-.modal {
-  width: 100%;
-  max-width: 430px;
-  max-height: 88vh;
-  overflow-y: auto;
-  background: #141416;
-  border-radius: 24px 24px 0 0;
-  padding: 18px 18px calc(env(safe-area-inset-bottom, 16px) + 20px);
-  border-top: 1px solid var(--border);
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.modal-header h2 { margin: 0; font-size: 18px; }
-.close-btn {
-  background: none;
-  border: none;
-  color: #fff;
-  font-size: 26px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.field { margin-bottom: 12px; }
-.field label {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 5px;
-}
-.field input {
-  width: 100%;
-  background: #202024;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 11px 12px;
-  color: #fff;
-  font-size: 15px;
-  outline: none;
-  user-select: text;
-}
-.field input:focus { border-color: var(--purple); }
-
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.btn {
-  width: 100%;
-  border: none;
-  border-radius: 14px;
-  padding: 13px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: 6px;
-}
-.btn-primary { background: var(--purple); color: #0b0b0c; }
-.btn-secondary { background: #26262b; color: #fff; }
-.btn-danger {
-  background: rgba(239, 68, 68, 0.16);
-  color: var(--red-soft);
-  padding: 6px 10px;
-  width: auto;
-  font-size: 12px;
-  margin: 0;
-}
-
-.divider {
-  height: 1px;
-  background: var(--border);
-  margin: 16px 0;
-}
-
-.custom-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #1f1f23;
-  padding: 8px 12px;
-  border-radius: 10px;
-  margin-top: 8px;
-  font-size: 14px;
-}
-
-.status-msg {
-  font-size: 12px;
-  color: var(--purple-text);
-  margin-top: 6px;
-  min-height: 16px;
-}
-<header>
-  <button class="card-menu-btn" id="topCardBtn" aria-label="Меню">
-    <svg width="20" height="16" viewBox="0 0 24 18" fill="none">
-      <rect x="1" y="1" width="22" height="16" rx="3" fill="#e5d9c3"/>
-      <rect x="1" y="5" width="22" height="3" fill="#141416"/>
-      <rect x="4" y="11" width="6" height="2" rx="1" fill="#141416"/>
-    </svg>
-  </button>
-  <div class="top-tabs">
-    <button class="tab-pill active">Главная</button>
-    <button class="tab-pill">Торговля</button>
-    <button class="tab-pill">Прогноз</button>
-  </div>
-</header>
-
-<main id="scrollArea">
-  <section class="balance-block">
-    <div class="wallet-switcher" id="walletSwitcher">
-      <span id="walletNameEl">Jaojan</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m6 9 6 6 6-6"/>
-      </svg>
+    .status-msg {
+      font-size: 12px;
+      color: var(--purple);
+      margin-top: 6px;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="ptr-indicator" id="ptrIndicator">
+      <div class="spinner"></div>
+      <span>Updating...</span>
     </div>
-    <div class="total-balance" id="totalBalance">$0.00</div>
-    <div class="pnl-row">
-      <span class="pnl-usd pos" id="pnlUsd">+$0.00</span>
-      <span class="pnl-badge pos" id="pnlPct">+0.00%</span>
-    </div>
-  </section>
-<section class="actions-row">
-    <button class="pill-action">
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M21.4 2.6a1 1 0 0 0-1.05-.22l-18 6.5a1 1 0 0 0-.08 1.85l7.5 3.12 3.12 7.5a1 1 0 0 0 .92.62h.04a1 1 0 0 0 .9-.67l6.5-18a1 1 0 0 0 .15-1.7z"/>
-      </svg>
-      <span>Отправить</span>
-    </button>
-    <button class="pill-action" id="depositBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-        <path d="M12 5v14M5 12h14"/>
-      </svg>
-      <span>Внести</span>
-    </button>
-  </section>
 
-  <section class="cash-card" id="cashCard">
-    <div class="cash-left">
-      <div class="cash-icon">
-        <svg width="20" height="16" viewBox="0 0 24 18" fill="none">
-          <rect x="1.5" y="1.5" width="21" height="15" rx="3.5" fill="#ffffff"/>
-          <circle cx="12" cy="9" r="3" fill="#1f1f23"/>
-          <circle cx="5.5" cy="9" r="1.2" fill="#1f1f23"/>
-        </svg>
+    <header>
+      <div class="account-pill" id="openSettingsBtn">
+        <div class="avatar" id="avatarEl">W1</div>
+        <div class="account-name" id="walletNameEl">Main Wallet</div>
       </div>
-      <div class="cash-text">
-        <div class="cash-title">Деньги</div>
-        <div class="cash-sub">Получайте до 6% годовых...</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="refreshBtn" aria-label="Refresh">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="gearBtn" aria-label="Settings">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
       </div>
+    </header>
+
+    <main id="scrollArea">
+      <section class="balance-section">
+        <div class="total-balance" id="totalBalance">$0.00</div>
+        <div class="pnl-row">
+          <span class="pnl-usd pos" id="pnlUsd">+$0.00</span>
+          <span class="pnl-badge pos" id="pnlPct">+0.00%</span>
+        </div>
+      </section>
+
+      <section class="actions-grid">
+        <div class="action-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>
+          <span>Receive</span>
+        </div>
+        <div class="action-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+          <span>Send</span>
+        </div>
+        <div class="action-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+          <span>Swap</span>
+        </div>
+        <div class="action-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Buy</span>
+        </div>
+      </section>
+
+      <div class="section-title">
+        <span>Tokens</span>
+      </div>
+      <div class="token-list" id="tokenList"></div>
+    </main>
+
+    <nav>
+      <div class="nav-item active">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10v10a1 1 0 0 0 1 1h6v-6h4v6h6a1 1 0 0 0 1-1V10l-9-7z"/></svg>
+      </div>
+      <div class="nav-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </div>
+      <div class="nav-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+      </div>
+      <div class="nav-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <div class="nav-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Настройки визуала</h2>
+        <button class="icon-btn" id="closeModalBtn" style="font-size:22px;color:#fff;">&times;</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Имя кошелька</label>
+          <input type="text" id="inWalletName" placeholder="Main Wallet" />
+        </div>
+        <div class="field">
+          <label>Аватар (1–2 символа)</label>
+          <input type="text" id="inAvatar" maxlength="2" placeholder="W1" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>Solana (SOL)</label><input type="number" step="any" id="inSOL" /></div>
+        <div class="field"><label>Bitcoin (BTC)</label><input type="number" step="any" id="inBTC" /></div>
+        <div class="field"><label>Ethereum (ETH)</label><input type="number" step="any" id="inETH" /></div>
+        <div class="field"><label>Sui (SUI)</label><input type="number" step="any" id="inSUI" /></div>
+        <div class="field"><label>USDC</label><input type="number" step="any" id="inUSDC" /></div>
+        <div class="field"><label>+SOL при свайпе вниз</label><input type="number" step="any" id="inBoostSOL" placeholder="0" /></div>
+      </div>
+
+      <button class="btn btn-primary" id="saveSettingsBtn">Сохранить балансы</button>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>Добавить мемкоин по контракту (CA через DexScreener)</label>
+        <input type="text" id="inCA" placeholder="Вставь адрес контракта токена..." />
+      </div>
+      <div class="field">
+        <label>Количество токенов</label>
+        <input type="number" step="any" id="inCustomAmount" placeholder="100000" />
+      </div>
+      <button class="btn btn-secondary" id="addTokenBtn">Подтянуть и добавить токен</button>
+      <div class="status-msg" id="caStatus"></div>
+
+      <div id="customTokensAdmin"></div>
     </div>
-    <div class="cash-value" id="cashValueEl">$0.00</div>
-  </section>
-
-  <div class="section-header">
-    <span>Токены</span>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m9 18 6-6-6-6"/>
-    </svg>
   </div>
-  <div class="token-list" id="tokenList"></div>
 
-  <div class="section-header">
-    <span>Перпсы (фьючерсы)</span>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m9 18 6-6-6-6"/>
-    </svg>
-  </div>
-  <div class="perps-scroll">
-    <div class="perp-card">
-      <div class="perp-top">
-        <div class="perp-left">
-          <div class="perp-logo" style="background:#ffffff;color:#f38020;">☁️</div>
-          <div class="perp-meta">
-            <div class="perp-ticker">NET</div>
-            <div class="perp
+  <script>
+    const STORAGE_KEY = 'phantom_sim_v1';
+
+    const DEFAULT_STATE = {
+      walletName: 'Main Wallet',
+      avatar: 'W1',
+      boostSOL: 0,
+      balances: { solana: 142.5, bitcoin: 0.35, ethereum: 4.2, sui: 1200, 'usd-coin': 2500 },
+      customTokens: []
+    };
+
+    const BASE_TOKENS = [
+      { id: 'solana', name: 'Solana', symbol: 'SOL', icon: 'https://assets.coingecko.com/coins/images/4128/small/solana.png', fallbackPrice: 185, fallbackChange: 4.2 },
+      { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC', icon: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png', fallbackPrice: 92000, fallbackChange: 1.8 },
+      { id: 'ethereum', name: 'Ethereum', symbol: 'ETH', icon: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png', fallbackPrice: 3200, fallbackChange: 2.1 },
+      { id: 'sui', name: 'Sui', symbol: 'SUI', icon: 'https://assets.coingecko.com/coins/images/26375/small/sui_asset.jpeg', fallbackPrice: 3.4, fallbackChange: 5.4 },
+      { id: 'usd-coin', name: 'USD Coin', symbol: 'USDC', icon: 'https://assets.coingecko.com/coins/images/6319/small/usdc.png', fallbackPrice: 1, fallbackChange: 0.01 }
+    ];
+
+    let state = loadState();
+    let marketPrices = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const fmtUSD = (val) => new Intl.NumberFormat('en-US', {
+      style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2
+    }).format(val);
+
+    const fmtQty = (val) => {
+      if (val >= 1000) return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(val);
+      return Number(val.toFixed(4)).toString();
+    };
+
+    async function fetchPrices() {
+      try {
+        const ids = BASE_TOKENS.map(t => t.id).join(',');
+        const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
+        if (res.ok) {
+          marketPrices = await res.json();
+        }
+      } catch (e) {
+        console.warn('CoinGecko fallback used');
+      }
+
+      // Refresh custom tokens via DexScreener
+      for (const token of state.customTokens) {
+        try {
+          const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${token.address}`);
+          if (res.ok) {
+            const data = await res.json();
+            const pair = data.pairs?.[0];
+            if (pair) {
+              token.price = parseFloat(pair.priceUsd) || token.price;
+              token.change24h = parseFloat(pair.priceChange?.h24) || 0;
+            }
+          }
+        } catch {}
+      }
+      saveState();
+      render();
+    }
+
+    function render() {
+      document.getElementById('walletNameEl').textContent = state.walletName;
+      document.getElementById('avatarEl').textContent = state.avatar || 'W1';
+
+      const rows = [];
+      let totalUsd = 0;
+      let totalPrevUsd = 0;
+
+      BASE_TOKENS.forEach(t => {
+        const amount = Number(state.balances[t.id] || 0);
+        if (amount <= 0) return;
+        const price = marketPrices[t.id]?.usd ?? t.fallbackPrice;
+        const change = marketPrices[t.id]?.usd_24h_change ?? t.fallbackChange;
+        const usdVal = amount * price;
+        const prevVal = usdVal / (1 + change / 100);
+        totalUsd += usdVal;
+        totalPrevUsd += prevVal;
+        rows.push({ name: t.name, symbol: t.symbol, icon: t.icon, amount, usdVal, pnlUsd: usdVal - prevVal });
+      });
+
+      state.customTokens.forEach(t => {
+        if (t.amount <= 0) return;
+        const usdVal = t.amount * t.price;
+        const prevVal = usdVal / (1 + (t.change24h || 0) / 100);
+        totalUsd += usdVal;
+        totalPrevUsd += prevVal;
+        rows.push({ name: t.name, symbol: t.symbol, icon: t.icon, amount: t.amount, usdVal, pnlUsd: usdVal - prevVal });
+      });
+
+      rows.sort((a, b) => b.usdVal - a.usdVal);
+
+      const totalPnlUsd = totalUsd - totalPrevUsd;
+      const totalPnlPct = totalPrevUsd > 0 ? (totalPnlUsd / totalPrevUsd) * 100 : 0;
+      const isPos = totalPnlUsd >= 0;
+
+      document.getElementById('totalBalance').textContent = fmtUSD(totalUsd);
+      const pnlUsdEl = document.getElementById('pnlUsd');
+      const pnlPctEl = document.getElementById('pnlPct');
+
+      pnlUsdEl.textContent = `${isPos ? '+' : '-'}${fmtUSD(Math.abs(totalPnlUsd))}`;
+      pnlUsdEl.className = `pnl-usd ${isPos ? 'pos' : 'neg'}`;
+
+      pnlPctEl.textContent = `${isPos ? '+' : ''}${totalPnlPct.toFixed(2)}%`;
+      pnlPctEl.className = `pnl-badge ${isPos ? 'pos' : 'neg'}`;
+
+      const listEl = document.getElementById('tokenList');
+      listEl.innerHTML = rows.map(r => {
+        const pos = r.pnlUsd >= 0;
+        const iconHtml = r.icon
+          ? `<img class="token-icon" src="${r.icon}" alt="${r.symbol}" onerror="this.style.display='none'" />`
+          : `<div class="token-icon">${r.symbol.slice(0, 3)}</div>`;
+        return `
+          <div class="token-row">
+            <div class="token-left">
+              ${iconHtml}
+              <div class="token-info">
+                <div class="token-name">${r.name}</div>
+                <div class="token-amount">${fmtQty(r.amount)} ${r.symbol}</div>
+              </div>
+            </div>
+            <div class="token-right">
+              <div class="token-usd">${fmtUSD(r.usdVal)}</div>
+              <div class="token-change ${pos ? 'pos' : 'neg'}">${pos ? '+' : '-'}${fmtUSD(Math.abs(r.pnlUsd))}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal controls
+    const modal = document.getElementById('settingsModal');
+    function openSettings() {
+      document.getElementById('inWalletName').value = state.walletName;
+      document.getElementById('inAvatar').value = state.avatar;
+      document.getElementById('inSOL').value = state.balances.solana || 0;
+      document.getElementById('inBTC').value = state.balances.bitcoin || 0;
+      document.getElementById('inETH').value = state.balances.ethereum || 0;
+      document.getElementById('inSUI').value = state.balances.sui || 0;
+      document.getElementById('inUSDC').value = state.balances['usd-coin'] || 0;
+      document.getElementById('inBoostSOL').value = state.boostSOL || 0;
+      document.getElementById('caStatus').textContent = '';
+      renderCustomAdmin();
+      modal.classList.add('open');
+    }
+
+    function renderCustomAdmin() {
+      const box = document.getElementById('customTokensAdmin');
+      box.innerHTML = state.customTokens.map((t, idx) => `
+        <div class="custom-item">
+          <span>${t.symbol} (${fmtQty(t.amount)})</span>
+          <button class="btn btn-danger" onclick="removeCustom(${idx})">Удалить</button>
+        </div>
+      `).join('');
+    }
+
+    window.removeCustom = (idx) => {
+      state.customTokens.splice(idx, 1);
+      saveState();
+      renderCustomAdmin();
+      render();
+    };
+
+    document.getElementById('openSettingsBtn').onclick = openSettings;
+    document.getElementById('gearBtn').onclick = openSettings;
+    document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      state.walletName = document.getElementById('inWalletName').value.trim() || 'Main Wallet';
+      state.avatar = document.getElementById('inAvatar').value.trim() || 'W1';
+      state.balances.solana = parseFloat(document.getElementById('inSOL').value) || 0;
+      state.balances.bitcoin = parseFloat(document.getElementById('inBTC').value) || 0;
+      state.balances.ethereum = parseFloat(document.getElementById('inETH').value) || 0;
+      state.balances.sui = parseFloat(document.getElementById('inSUI').value) || 0;
+      state.balances['usd-coin'] = parseFloat(document.getElementById('inUSDC').value) || 0;
+      state.boostSOL = parseFloat(document.getElementById('inBoostSOL').value) || 0;
+      saveState();
+      render();
+      modal.classList.remove('open');
+    };
+
+    document.getElementById('addTokenBtn').onclick = async () => {
+      const ca = document.getElementById('inCA').value.trim();
+      const amount = parseFloat(document.getElementById('inCustomAmount').value) || 0;
+      const statusEl = document.getElementById('caStatus');
+      if (!ca || amount <= 0) {
+        statusEl.textContent = 'Укажи адрес контракта и количество.';
+        return;
+      }
+      statusEl.textContent = 'Загрузка данных с DexScreener...';
+      try {
+        const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${ca}`);
+        const data = await res.json();
+        const pair = data.pairs?.[0];
+        if (!pair) {
+          statusEl.textContent = 'Токен не найден на DexScreener.';
+          return;
+        }
+        state.customTokens.push({
+          address: ca,
+          name: pair.baseToken.name,
+          symbol: pair.baseToken.symbol,
+          icon: pair.info?.imageUrl || '',
+          price: parseFloat(pair.priceUsd) || 0,
+          change24h: parseFloat(pair.priceChange?.h24) || 0,
+          amount
+        });
+        saveState();
+        renderCustomAdmin();
+        render();
+        document.getElementById('inCA').value = '';
+        document.getElementById('inCustomAmount').value = '';
+        statusEl.textContent = `Добавлен ${pair.baseToken.symbol}!`;
+      } catch {
+        statusEl.textContent = 'Ошибка запроса к API.';
+      }
+    };
+
+    // Refresh + Pull-to-refresh gesture
+    async function triggerRefresh() {
+      const ptr = document.getElementById('ptrIndicator');
+      ptr.classList.add('visible');
+      if (state.boostSOL && state.boostSOL !== 0) {
+        state.balances.solana = Math.max(0, (state.balances.solana || 0) + state.boostSOL);
+        saveState();
+      }
+      await fetchPrices();
+      setTimeout(() => ptr.classList.remove('visible'), 500);
+    }
+
+    document.getElementById('refreshBtn').onclick = triggerRefresh;
+
+    const scrollArea = document.getElementById('scrollArea');
+    let startY = 0;
+    let pulling = false;
+
+    scrollArea.addEventListener('touchstart', (e) => {
+      if (scrollArea.scrollTop === 0) {
+        startY = e.touches[0].clientY;
+        pulling = true;
+      }
+    }, { passive: true });
+
+    scrollArea.addEventListener('touchmove', (e) => {
+      if (!pulling) return;
+      const diff = e.touches[0].clientY - startY;
+      if (diff > 0 && diff < 120) {
+        scrollArea.style.transform = `translateY(${diff * 0.45}px)`;
+      }
+    }, { passive: true });
+
+    scrollArea.addEventListener('touchend', (e) => {
+      if (!pulling) return;
+      const diff = e.changedTouches[0].clientY - startY;
+      scrollArea.style.transform = '';
+      pulling = false;
+      if (diff > 70) triggerRefresh();
+    });
+
+    // Init
+    render();
+    fetchPrices();
+  </script>
+</body>
+</html>
+Locating the code on mobile
